@@ -4,7 +4,7 @@ version = "0.3.0"
 edition = "2021"
 description = "Fast, self-contained network IP scanner written in Rust"
 license = "MIT"
-repository = "https://github.com/schms27/oxiscan"
+repository = "https://github.com/bitmat-ch/oxiscan"
 
 [[bin]]
 name = "oxiscan"

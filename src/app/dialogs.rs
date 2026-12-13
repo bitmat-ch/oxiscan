@@ -214,8 +214,8 @@ impl ScannerApp {
                 ui.label("A fast network scanner for IP addresses and ports.");
                 ui.label("Native app written in Rust: no external dependencies.");
                 ui.hyperlink_to(
-                    "github.com/schms27/oxiscan",
-                    "https://github.com/schms27/oxiscan",
+                    "github.com/bitmat-ch/oxiscan",
+                    "https://github.com/bitmat-ch/oxiscan",
                 );
                 ui.add_space(8.0);
                 if ui.button("Close").clicked() || ui.input(|i| i.key_pressed(Key::Escape)) {

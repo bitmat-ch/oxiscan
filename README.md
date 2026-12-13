@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/schms27/oxiscan/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/schms27/oxiscan/actions/workflows/ci.yml/badge.svg?branch=main" alt="Build status on main"></a>
-  <a href="https://github.com/schms27/oxiscan/releases/latest"><img src="https://badgen.net/github/release/schms27/oxiscan" alt="Latest release"></a>
+  <a href="https://github.com/bitmat-ch/oxiscan/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/bitmat-ch/oxiscan/actions/workflows/ci.yml/badge.svg?branch=main" alt="Build status on main"></a>
+  <a href="https://github.com/bitmat-ch/oxiscan/releases/latest"><img src="https://badgen.net/github/release/bitmat-ch/oxiscan" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <a href="https://ko-fi.com/schms27"><img src="https://img.shields.io/badge/Ko--fi-support%20the%20project-FF5E5B?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
@@ -45,7 +45,7 @@ To try the interface without scanning a real network, start it with made-up exam
 oxiscan --demo            # a finished scan (also: --demo=scanning, --demo=empty, --demo=advanced)
 ```
 
-Prebuilt binaries for Windows, Linux and macOS are attached to each [GitHub release](https://github.com/schms27/oxiscan/releases). To cut a release, push a version tag:
+Prebuilt binaries for Windows, Linux and macOS are attached to each [GitHub release](https://github.com/bitmat-ch/oxiscan/releases). To cut a release, push a version tag:
 
 ```sh
 git tag v0.1.0 && git push origin v0.1.0
