@@ -45,11 +45,13 @@ To try the interface without scanning a real network, start it with made-up exam
 oxiscan --demo            # a finished scan (also: --demo=scanning, --demo=empty, --demo=advanced)
 ```
 
-Prebuilt binaries for Windows, Linux and macOS are attached to each [GitHub release](https://github.com/bitmat-ch/oxiscan/releases). To cut a release, push a version tag:
+Prebuilt binaries for Windows, Linux and macOS are attached to each [GitHub release](https://github.com/bitmat-ch/oxiscan/releases).
 
-```sh
-git tag v0.1.0 && git push origin v0.1.0
-```
+### Releases
+
+[release-please](https://github.com/googleapis/release-please) keeps a release PR open with the next version and the changelog. Merging it creates the tag and the GitHub release; the binaries follow a few minutes later.
+
+Start PR titles with a [Conventional Commits](https://www.conventionalcommits.org/) prefix and squash-merge, so the change is picked up: `fix: …` raises the patch version, `feat: …` the minor version. Others, such as `docs:`, `ci:` or `chore:`, do not trigger a release.
 
 ## Use from AI assistants (MCP)
 
