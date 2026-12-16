@@ -131,7 +131,7 @@ fn segmented(ui: &mut Ui, labels: &[&str], selected: usize) -> Option<usize> {
             rect.min + vec2(3.0 + i as f32 * seg_w, 3.0),
             vec2(seg_w, 24.0),
         );
-        let resp = ui.interact(r, ui.id().with(("segment", i)), Sense::click());
+        let resp = ui.interact(r, ui.scope_id().with(("segment", i)), Sense::click());
         let active = i == selected;
         if active {
             ui.painter()
@@ -434,9 +434,13 @@ struct Counts {
 }
 
 impl ScannerApp {
-    pub(super) fn draw(&mut self, ctx: &egui::Context) {
-        egui::SidePanel::left("sidebar")
-            .exact_width(SIDEBAR_WIDTH)
+    pub(super) fn draw(&mut self, ui: &mut Ui) {
+        let ctx = &ui.ctx().clone();
+        // Panel separators can cover a pixel only partly at fractional scaling; without this
+        // the window's dark clear color would show through.
+        ui.painter().rect_filled(ui.max_rect(), 0, t::p().bg);
+        egui::Panel::left("sidebar")
+            .exact_size(SIDEBAR_WIDTH)
             .resizable(false)
             .frame(
                 egui::Frame::new()
@@ -448,15 +452,15 @@ impl ScannerApp {
                         bottom: 12,
                     }),
             )
-            .show(ctx, |ui| self.sidebar(ui));
-        egui::SidePanel::right("inspector")
-            .exact_width(INSPECTOR_WIDTH)
+            .show(ui, |ui| self.sidebar(ui));
+        egui::Panel::right("inspector")
+            .exact_size(INSPECTOR_WIDTH)
             .resizable(false)
             .frame(egui::Frame::new().fill(t::p().inspector))
-            .show(ctx, |ui| self.inspector(ui, ctx));
+            .show(ui, |ui| self.inspector(ui, ctx));
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(t::p().bg))
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 if self.results.is_empty() && self.scan.is_none() {
                     self.empty_state(ui);
                 } else {
@@ -1324,8 +1328,11 @@ impl ScannerApp {
                         }
                         Item::Host(i) | Item::Dead(i) => {
                             let r = &results[*i];
-                            let resp =
-                                ui.interact(rect, ui.id().with(("host", r.ip)), Sense::click());
+                            let resp = ui.interact(
+                                rect,
+                                ui.scope_id().with(("host", r.ip)),
+                                Sense::click(),
+                            );
                             let sel = selected.contains(i);
                             if matches!(item, Item::Host(_)) {
                                 paint_host_row(ui, rect, &resp, r, sel, local_ip == Some(r.ip));
@@ -1461,7 +1468,7 @@ impl ScannerApp {
         );
         let btn = Rect::from_center_size(c + vec2(0.0, 214.0), vec2(136.0, 38.0));
         let resp = ui
-            .interact(btn, ui.id().with("empty_start"), Sense::click())
+            .interact(btn, ui.scope_id().with("empty_start"), Sense::click())
             .on_hover_cursor(CursorIcon::PointingHand);
         paint_filled_button(
             ui,
@@ -1519,13 +1526,13 @@ impl ScannerApp {
         let mut open: Option<Opener> = None;
         let mut rescan_this = false;
 
-        egui::TopBottomPanel::bottom("inspector_actions")
+        egui::Panel::bottom("inspector_actions")
             .frame(
                 egui::Frame::new()
                     .fill(t::p().inspector)
                     .inner_margin(Margin::symmetric(23, 14)),
             )
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     let web = services::first_web_url(&r);
@@ -1574,7 +1581,7 @@ impl ScannerApp {
                         bottom: 8,
                     }),
             )
-            .show_inside(ui, |ui| {
+            .show(ui, |ui| {
                 egui::ScrollArea::vertical()
                     .id_salt("inspector_scroll")
                     .auto_shrink([false, false])
@@ -1748,7 +1755,7 @@ impl ScannerApp {
                     color,
                 );
                 if resp_text != *value {
-                    ui.interact(card, ui.id().with(("card", *label)), Sense::hover())
+                    ui.interact(card, ui.scope_id().with(("card", *label)), Sense::hover())
                         .on_hover_text(value);
                 }
             }
@@ -1838,7 +1845,7 @@ impl ScannerApp {
                 let resp = ui
                     .interact(
                         link.expand(4.0),
-                        ui.id().with(("port_action", port)),
+                        ui.scope_id().with(("port_action", port)),
                         Sense::click(),
                     )
                     .on_hover_cursor(CursorIcon::PointingHand);
@@ -1877,7 +1884,7 @@ impl ScannerApp {
             self.search.clear();
             self.view_dirty = true;
         }
-        if ctx.wants_keyboard_input() {
+        if ctx.egui_wants_keyboard_input() {
             return;
         }
         if pressed(cmd(Key::R)) {

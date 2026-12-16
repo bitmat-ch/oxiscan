@@ -244,7 +244,7 @@ pub fn apply_style(ctx: &egui::Context, pref: egui::ThemePreference) {
 }
 
 fn style(ctx: &egui::Context, c: &Palette) -> egui::Style {
-    let mut style = (*ctx.style()).clone();
+    let mut style = (*ctx.global_style()).clone();
     style.visuals = if c.dark {
         egui::Visuals::dark()
     } else {
@@ -272,7 +272,6 @@ fn style(ctx: &egui::Context, c: &Palette) -> egui::Style {
     v.menu_corner_radius = CornerRadius::same(8);
     v.extreme_bg_color = if c.dark { c.segment_bg } else { c.bg };
     v.faint_bg_color = c.card;
-    v.code_bg_color = c.card;
     v.hyperlink_color = c.accent;
     v.selection.bg_fill = c.selection;
     v.selection.stroke = Stroke::new(1.0_f32, c.accent);
