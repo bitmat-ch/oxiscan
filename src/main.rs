@@ -60,12 +60,37 @@ fn main() -> eframe::Result<()> {
         }));
     }
 
-    eframe::run_native(
+    let interactive = screenshot.is_none();
+    let result = eframe::run_native(
         "OxiScan",
         options,
         Box::new(move |cc| Ok(Box::new(app::ScannerApp::new(cc, screenshot, demo, theme)))),
-    )
+    );
+    if let Err(err) = &result {
+        if interactive {
+            show_startup_error(err);
+        }
+    }
+    result
 }
+
+/// Windows builds have no console, so without this a failed start would show nothing.
+#[cfg(windows)]
+fn show_startup_error(err: &eframe::Error) {
+    rfd::MessageDialog::new()
+        .set_level(rfd::MessageLevel::Error)
+        .set_title("OxiScan could not start")
+        .set_description(format!(
+            "OxiScan could not open its window.\n\n{err}\n\n\
+             OxiScan needs a graphics driver with OpenGL 2.0 or newer. Installing the \
+             latest driver for your graphics card often fixes this."
+        ))
+        .show();
+}
+
+/// Elsewhere the error returned from `main` is printed to the terminal.
+#[cfg(not(windows))]
+fn show_startup_error(_err: &eframe::Error) {}
 
 fn app_icon() -> egui::IconData {
     let img = image::load_from_memory(include_bytes!("../assets/logo-256.png"))
