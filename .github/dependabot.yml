@@ -9,9 +9,10 @@ updates:
       include: scope
     groups:
       # These must match each other's egui and winit versions, and 0.x minor releases of
-      # egui contain breaking changes, so they get a PR of their own.
+      # egui contain breaking changes, so they get a PR of their own. Names are exact
+      # because Dependabot prefers the cargo-minor group over a wildcard match.
       egui:
-        patterns: [eframe, "egui*", winit]
+        patterns: [eframe, egui-phosphor, winit]
       cargo-minor:
         update-types: [minor, patch]
 

@@ -18,7 +18,7 @@ use crate::services;
 use eframe::egui;
 use std::collections::{HashMap, HashSet};
 use std::net::Ipv4Addr;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 pub use demo::DemoMode;
@@ -548,47 +548,29 @@ impl ScannerApp {
         };
         self.frames += 1;
         ctx.request_repaint();
-        let mut image = None;
-        ctx.input(|i| {
-            for e in &i.raw.events {
-                if let egui::Event::Screenshot { image: img, .. } = e {
-                    image = Some(img.clone());
-                }
-            }
-        });
-        if let Some(img) = image {
-            let [w, h] = img.size;
-            let mut buf = Vec::with_capacity(w * h * 4);
-            for p in &img.pixels {
-                buf.extend_from_slice(&p.to_srgba_unmultiplied());
-            }
-            if let Some(dir) = path.parent() {
-                if !dir.as_os_str().is_empty() {
-                    let _ = std::fs::create_dir_all(dir);
-                }
-            }
-            if let Err(e) =
-                image::save_buffer(&path, &buf, w as u32, h as u32, image::ColorType::Rgba8)
-            {
-                eprintln!("Could not save screenshot: {e}");
-            }
-            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-            return;
-        }
         if self.frames >= 120 && !self.shot_requested {
             self.shot_requested = true;
-            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(egui::UserData::default()));
+            let close = ctx.clone();
+            ctx.request_screenshot(move |img| {
+                save_screenshot(&path, &img);
+                close.send_viewport_cmd(egui::ViewportCommand::Close);
+            });
         }
     }
 }
 
 impl eframe::App for ScannerApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    /// Also runs while the window is hidden, so a minimized scan keeps being processed.
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll_scan();
         if self.pending_start {
             self.pending_start = false;
             self.do_start(ctx);
         }
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let ctx = &ui.ctx().clone();
         self.handle_shortcuts(ctx);
         if self.view_dirty {
             self.rebuild_view();
@@ -604,7 +586,7 @@ impl eframe::App for ScannerApp {
         theme::sync(ctx);
         let settings_before = self.config.settings.clone();
         let theme_before = self.config.theme;
-        self.draw(ctx);
+        self.draw(ui);
         self.dialogs(ctx);
         if self.config.theme != theme_before {
             ctx.set_theme(egui_theme(self.config.theme));
@@ -630,6 +612,22 @@ impl eframe::App for ScannerApp {
             self.config.last_feeder = Some(self.feeder.clone());
             self.config.save();
         }
+    }
+}
+
+fn save_screenshot(path: &Path, img: &egui::ColorImage) {
+    let [w, h] = img.resolution();
+    let mut buf = Vec::with_capacity(w * h * 4);
+    for p in img.pixels() {
+        buf.extend_from_slice(&p.to_srgba_unmultiplied());
+    }
+    if let Some(dir) = path.parent() {
+        if !dir.as_os_str().is_empty() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+    }
+    if let Err(e) = image::save_buffer(path, &buf, w as u32, h as u32, image::ColorType::Rgba8) {
+        eprintln!("Could not save screenshot: {e}");
     }
 }
 
